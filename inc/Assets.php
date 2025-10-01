@@ -39,27 +39,37 @@ class Assets {
      */
     public function enqueue_admin_scripts($hook) {
         if (!current_user_can('edit_posts')) return;
-        if (!in_array($hook, ['post.php', 'post-new.php'])) return;
 
-        $asset_file_path = plugin_dir_path($this->plugin_path) . 'build/admin.asset.php';
+        if (in_array($hook, ['post.php', 'post-new.php'])) {
+            $handle = 'glar-post-editor';
+            $script_path = 'build/post-editor.js';
+            $asset_file_path = plugin_dir_path($this->plugin_path) . 'build/post-editor.asset.php';
+        } elseif ($hook === 'site-editor.php') {
+            $handle = 'glar-site-editor';
+            $script_path = 'build/site-editor.js';
+            $asset_file_path = plugin_dir_path($this->plugin_path) . 'build/site-editor.asset.php';
+        } else {
+            return;
+        }
+
         if (!file_exists($asset_file_path)) return;
 
         $asset_file = include($asset_file_path);
 
         wp_enqueue_script(
-            'glar-admin',
-            plugin_dir_url($this->plugin_path) . 'build/admin.js',
+            $handle,
+            plugin_dir_url($this->plugin_path) . $script_path,
             $asset_file['dependencies'],
             $asset_file['version'],
             true
         );
 
-        wp_set_script_translations('glar-admin', $this->text_domain, plugin_dir_path($this->plugin_path) . 'languages');
+        wp_set_script_translations($handle, $this->text_domain, plugin_dir_path($this->plugin_path) . 'languages');
 
-        wp_localize_script('glar-admin', 'glarSettings', [
+        wp_localize_script($handle, 'glarSettings', [
             'ajaxurl' => admin_url('admin-ajax.php'),
             'nonce'   => wp_create_nonce('glar_nonce'),
-            'postId'  => get_the_ID(),
+            // Post ID is now fetched from the data store in JS, so we don't pass it here anymore.
         ]);
     }
 
