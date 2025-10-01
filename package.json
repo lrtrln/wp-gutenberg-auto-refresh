@@ -6,7 +6,7 @@
     "build": "wp-scripts build src/post-editor.js src/site-editor.js",
     "start": "wp-scripts start src/post-editor.js src/site-editor.js",
     "makepot": "wp-scripts i18n make-pot . --output=languages/wp-gutenberg-auto-refresh.pot",
-    "makejson": "wp-scripts i18n po-to-json languages"
+    "rename-json": "node rename-json.js"
   },
   "devDependencies": {
     "@wordpress/scripts": "^27.2.0"
