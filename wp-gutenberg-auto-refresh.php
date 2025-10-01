@@ -132,3 +132,13 @@ function glar_heartbeat_received($response, $data) {
 }
 add_filter('heartbeat_received', 'glar_heartbeat_received', 10, 2);
 add_filter('heartbeat_nopriv_received', 'glar_heartbeat_received', 10, 2); // Add this for non-logged-in users
+
+
+/**
+ * Clean up post meta on deactivation.
+ */
+function glar_deactivate() {
+    global $wpdb;
+    $wpdb->delete($wpdb->postmeta, ['meta_key' => '_glar_monitoring_status']);
+}
+register_deactivation_hook(__FILE__, 'glar_deactivate');
