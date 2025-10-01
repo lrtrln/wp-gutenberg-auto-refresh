@@ -1,33 +1,38 @@
-// Front-end automatic reload on post save
-(function() {
-    // Prevent script from running inside Gutenberg's editor iframe
-    if (window.self !== window.top) {
-        return;
+// Front-end automatic reload using WordPress Heartbeat API
+(function($) {
+    if (window.self !== window.top) return;
+
+    const { postId, lastKnownTime, monitoring, interval } = glarSettings;
+
+    if (monitoring !== 'on') return;
+
+    // Set the heartbeat interval to our desired speed
+    if (interval) {
+        wp.heartbeat.interval(interval);
     }
-    const { ajaxurl, nonce, postId } = glarSettings;
-    let lastKnownTime = null;
 
-    async function checkPost() {
-        try {
-            const formData = new URLSearchParams({ action: 'auto_refresh', nonce, postId });
-            const res = await fetch(ajaxurl, { method: 'POST', body: formData });
-            const data = await res.json();
+    console.log('[GLAR] Heartbeat monitoring is active. Interval set to ' + wp.heartbeat.interval() + 's.');
 
-            // Initialiser la date de référence au premier passage
-            if (lastKnownTime === null) {
-                lastKnownTime = data.postModifiedTime;
-            }
+    $(document).on('heartbeat-send', function(event, data) {
+        data.glar_post_id = postId;
+    });
 
-            // Recharger si le monitoring est actif ET que la date a changé
-            if (data.monitoring && data.postModifiedTime > lastKnownTime) {
-                console.log('[GLAR] Detected save → reloading page');
-                window.location.reload();
-            }
-        } catch (e) {
-            console.error('[GLAR] error', e);
+    $(document).on('heartbeat-tick', function(event, data) {
+        if (data.glar_postModifiedTime === undefined) return;
+
+        if (data.glar_monitoring === 'off') {
+            wp.heartbeat.disconnect();
+            console.log('[GLAR] Monitoring stopped. Disconnecting.');
+            return;
         }
-    }
 
-    // check every 1.5s
-    setInterval(checkPost, 1500);
-})();
+        if (data.glar_postModifiedTime > lastKnownTime) {
+            console.log('[GLAR] Detected save → reloading page');
+            window.location.reload();
+        }
+    });
+
+    console.log('[GLAR] Connecting to Heartbeat...');
+    wp.heartbeat.connectNow();
+
+})(jQuery);
