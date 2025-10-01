@@ -1,0 +1,14 @@
+{
+  "name": "gutenberg-live-refresh-admin",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "build": "wp-scripts build src/admin.js",
+    "start": "wp-scripts start src/admin.js",
+    "makepot": "wp-scripts i18n make-pot . --output=languages/wp-gutenberg-auto-refresh.pot",
+    "makejson": "wp-scripts i18n po-to-json languages"
+  },
+  "devDependencies": {
+    "@wordpress/scripts": "^27.2.0"
+  }
+}

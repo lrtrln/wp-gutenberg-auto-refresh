@@ -2,26 +2,42 @@
 /**
  * Plugin Name: Gutenberg Live Refresh (Dev)
  * Description: Reload front automatically when a post is saved from Gutenberg.
- * Version: 0.1
+ * Version: 0.6
  * Author: Prototype
+ * Text Domain: wp-gutenberg-auto-refresh
+ * Domain Path: /languages
  */
 
 defined('ABSPATH') or die();
 
+function glar_load_textdomain() {
+    load_plugin_textdomain('wp-gutenberg-auto-refresh', false, dirname(plugin_basename(__FILE__)) . '/languages');
+}
+add_action('plugins_loaded', 'glar_load_textdomain');
+
 function glar_enqueue_admin_scripts($hook) {
     if (!current_user_can('edit_posts')) return;
 
-    // Limiter aux pages de post/new post (Gutenberg)
     if (!in_array($hook, ['post.php', 'post-new.php'])) return;
 
-    $plugin_url = plugin_dir_url(__FILE__);
+    $asset_file_path = plugin_dir_path(__FILE__) . 'build/admin.asset.php';
+    if (!file_exists($asset_file_path)) {
+        return;
+    }
+
+    $asset_file = include($asset_file_path);
+
     wp_enqueue_script(
         'glar-admin',
-        $plugin_url . 'admin.js',
-        [],
-        '0.1',
+        plugin_dir_url(__FILE__) . 'build/admin.js',
+        $asset_file['dependencies'],
+        $asset_file['version'],
         true
     );
+
+    wp_set_script_translations('glar-admin', 'wp-gutenberg-auto-refresh', plugin_dir_path(__FILE__) . 'languages');
+
+    // The AJAX URL and nonce are still needed by the new script
     wp_localize_script('glar-admin', 'glarSettings', [
         'ajaxurl' => admin_url('admin-ajax.php'),
         'nonce' => wp_create_nonce('glar_nonce'),

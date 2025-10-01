@@ -1,0 +1,55 @@
+# Copyright (C) 2025 Prototype
+# This file is distributed under the same license as the Gutenberg Live Refresh (Dev) plugin.
+msgid ""
+msgstr ""
+"Project-Id-Version: Gutenberg Live Refresh (Dev) 0.6\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/wp-gutenberg-auto-refresh\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2025-10-01T11:00:04+00:00\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"X-Generator: WP-CLI 2.12.0\n"
+"X-Domain: wp-gutenberg-auto-refresh\n"
+
+#. Plugin Name of the plugin
+#: wp-gutenberg-auto-refresh.php
+msgid "Gutenberg Live Refresh (Dev)"
+msgstr ""
+
+#. Description of the plugin
+#: wp-gutenberg-auto-refresh.php
+msgid "Reload front automatically when a post is saved from Gutenberg."
+msgstr ""
+
+#. Author of the plugin
+#: wp-gutenberg-auto-refresh.php
+msgid "Prototype"
+msgstr ""
+
+#: build/admin.js:1
+#: src/admin.js:8
+msgid "Live Refresh"
+msgstr ""
+
+#: build/admin.js:1
+#: src/admin.js:51
+msgid "Post Refresh"
+msgstr ""
+
+#: build/admin.js:1
+#: src/admin.js:53
+msgid "Automatically reload the post in the public view when you save changes."
+msgstr ""
+
+#: build/admin.js:1
+#: src/admin.js:62
+msgid "Live Refresh ON"
+msgstr ""
+
+#: build/admin.js:1
+#: src/admin.js:63
+msgid "Live Refresh OFF"
+msgstr ""
