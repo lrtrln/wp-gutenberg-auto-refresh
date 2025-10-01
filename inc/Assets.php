@@ -1,0 +1,93 @@
+<?php
+
+namespace GutenbergLiveRefresh;
+
+/**
+ * Handles script and style enqueueing.
+ */
+class Assets {
+
+    /**
+     * The plugin's text domain.
+     *
+     * @var string
+     */
+    private $text_domain;
+
+    /**
+     * The path to the main plugin file.
+     *
+     * @var string
+     */
+    private $plugin_path;
+
+    /**
+     * Constructor.
+     *
+     * @param string $text_domain The plugin's text domain.
+     * @param string $plugin_path The path to the main plugin file.
+     */
+    public function __construct($text_domain, $plugin_path) {
+        $this->text_domain = $text_domain;
+        $this->plugin_path = $plugin_path;
+    }
+
+    /**
+     * Enqueues scripts for the admin editor.
+     *
+     * @param string $hook The current admin page hook.
+     */
+    public function enqueue_admin_scripts($hook) {
+        if (!current_user_can('edit_posts')) return;
+        if (!in_array($hook, ['post.php', 'post-new.php'])) return;
+
+        $asset_file_path = plugin_dir_path($this->plugin_path) . 'build/admin.asset.php';
+        if (!file_exists($asset_file_path)) return;
+
+        $asset_file = include($asset_file_path);
+
+        wp_enqueue_script(
+            'glar-admin',
+            plugin_dir_url($this->plugin_path) . 'build/admin.js',
+            $asset_file['dependencies'],
+            $asset_file['version'],
+            true
+        );
+
+        wp_set_script_translations('glar-admin', $this->text_domain, plugin_dir_path($this->plugin_path) . 'languages');
+
+        wp_localize_script('glar-admin', 'glarSettings', [
+            'ajaxurl' => admin_url('admin-ajax.php'),
+            'nonce'   => wp_create_nonce('glar_nonce'),
+            'postId'  => get_the_ID(),
+        ]);
+    }
+
+    /**
+     * Enqueues scripts for the front-end.
+     */
+    public function enqueue_front_scripts() {
+        if (!is_singular()) return;
+
+        $post_id = get_the_ID();
+        $monitoring_status = get_post_meta($post_id, '_glar_monitoring_status', true);
+
+        if ($monitoring_status === 'on') {
+            $post = get_post($post_id);
+            wp_enqueue_script(
+                'glar-front',
+                plugin_dir_url($this->plugin_path) . 'front.js',
+                ['jquery', 'heartbeat'],
+                '0.6',
+                true
+            );
+
+            wp_localize_script('glar-front', 'glarSettings', [
+                'postId'        => $post_id,
+                'lastKnownTime' => strtotime($post->post_modified_gmt),
+                'monitoring'    => $monitoring_status,
+                'interval'      => 5,
+            ]);
+        }
+    }
+}
