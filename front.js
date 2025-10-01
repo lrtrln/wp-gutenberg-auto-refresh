@@ -1,7 +1,11 @@
 // Front-end automatic reload on post save
 (function() {
+    // Prevent script from running inside Gutenberg's editor iframe
+    if (window.self !== window.top) {
+        return;
+    }
     const { ajaxurl, nonce, postId } = glarSettings;
-    let lastModified = null;
+    let lastKnownTime = null;
 
     async function checkPost() {
         try {
@@ -9,11 +13,16 @@
             const res = await fetch(ajaxurl, { method: 'POST', body: formData });
             const data = await res.json();
 
-            if (lastModified && data.postModifiedTime !== lastModified) {
+            // Initialiser la date de référence au premier passage
+            if (lastKnownTime === null) {
+                lastKnownTime = data.postModifiedTime;
+            }
+
+            // Recharger si le monitoring est actif ET que la date a changé
+            if (data.monitoring && data.postModifiedTime > lastKnownTime) {
                 console.log('[GLAR] Detected save → reloading page');
                 window.location.reload();
             }
-            lastModified = data.postModifiedTime;
         } catch (e) {
             console.error('[GLAR] error', e);
         }

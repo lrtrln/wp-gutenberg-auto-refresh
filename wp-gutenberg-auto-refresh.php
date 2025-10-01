@@ -58,13 +58,22 @@ function glar_ajax_auto_refresh() {
     $post = get_post($post_id);
 
     if (!$post) wp_send_json_error('Post not found');
+    
+    // Si une action de mise à jour est demandée (depuis admin.js)
+    if (isset($_POST['toggle_monitoring'])) {
+        $current_status = get_post_meta($post_id, '_glar_monitoring_status', true);
+        $new_status = $current_status === 'on' ? 'off' : 'on';
+        update_post_meta($post_id, '_glar_monitoring_status', $new_status);
+    }
 
     $modified = strtotime($post->post_modified_gmt);
     $hash = md5($post->post_content . $post->post_title);
+    $monitoring_status = get_post_meta($post_id, '_glar_monitoring_status', true);
 
     wp_send_json([
         'postModifiedTime' => $modified,
         'hash' => $hash,
+        'monitoring' => $monitoring_status === 'on',
     ]);
 }
 add_action('wp_ajax_auto_refresh', 'glar_ajax_auto_refresh');
