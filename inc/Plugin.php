@@ -38,8 +38,8 @@ class Plugin {
         add_action('admin_enqueue_scripts', [$assets, 'enqueue_admin_scripts']);
         add_action('wp_enqueue_scripts', [$assets, 'enqueue_front_scripts']);
         add_action('wp_ajax_auto_refresh', [$heartbeat, 'ajax_auto_refresh']);
-        add_filter('heartbeat_received', [$heartbeat, 'heartbeat_received'], 10, 2);
-        add_filter('heartbeat_nopriv_received', [$heartbeat, 'heartbeat_received'], 10, 2);
+        add_action('wp_ajax_glar_check_post', [$heartbeat, 'check_post_status']);
+        add_action('wp_ajax_nopriv_glar_check_post', [$heartbeat, 'check_post_status']);
     }
 
     /**

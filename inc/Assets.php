@@ -87,8 +87,8 @@ class Assets {
             wp_enqueue_script(
                 'glar-front',
                 plugin_dir_url($this->plugin_path) . 'front.js',
-                ['jquery', 'heartbeat'],
-                '0.6',
+                [], // No direct dependencies for front.js anymore
+                '0.7', // version bump
                 true
             );
 
@@ -97,6 +97,10 @@ class Assets {
                 'lastKnownTime' => strtotime($post->post_modified_gmt),
                 'monitoring'    => $monitoring_status,
                 'interval'      => 5,
+                'ajaxurl'       => admin_url('admin-ajax.php'),
+                'nonce'         => wp_create_nonce('glar_nonce'),
+                'heartbeatNonce'=> wp_create_nonce('heartbeat-nonce'), // Pass Heartbeat API's nonce
+                'plugin_url'    => plugin_dir_url($this->plugin_path),
             ]);
         }
     }

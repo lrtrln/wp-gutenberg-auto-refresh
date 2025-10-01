@@ -1,38 +1,50 @@
-// Front-end automatic reload using WordPress Heartbeat API
-(function($) {
+// Front-end automatic reload using Web Worker
+(function() {
     if (window.self !== window.top) return;
 
-    const { postId, lastKnownTime, monitoring, interval } = glarSettings;
+    const { postId, lastKnownTime, monitoring, interval, ajaxurl, nonce, plugin_url } = glarSettings;
 
     if (monitoring !== 'on') return;
 
-    // Set the heartbeat interval to our desired speed
-    if (interval) {
-        wp.heartbeat.interval(interval);
+    // Create a new Worker
+    const worker = new Worker(plugin_url + 'glar-worker.js');
+
+    // Send initial settings to the worker
+    worker.postMessage({
+        type: 'init',
+        settings: { postId, lastKnownTime, monitoring, interval, ajaxurl, nonce }
+    });
+
+    // Function to perform a soft reload with fade effect
+    function softReload() {
+        const body = document.body;
+        body.style.transition = 'opacity 0.3s ease-in-out';
+        body.style.opacity = 0;
+
+        setTimeout(() => {
+            window.location.reload();
+        }, 300); // Reload after 300ms fade out
     }
 
-    console.log('[GLAR] Heartbeat monitoring is active. Interval set to ' + wp.heartbeat.interval() + 's.');
-
-    $(document).on('heartbeat-send', function(event, data) {
-        data.glar_post_id = postId;
-    });
-
-    $(document).on('heartbeat-tick', function(event, data) {
-        if (data.glar_postModifiedTime === undefined) return;
-
-        if (data.glar_monitoring === 'off') {
-            wp.heartbeat.disconnect();
-            console.log('[GLAR] Monitoring stopped. Disconnecting.');
-            return;
+    // Listen for messages from the worker
+    worker.onmessage = (event) => {
+        if (event.data.type === 'reload') {
+            console.log('[GLAR Main] Worker detected save → performing soft reload.');
+            softReload();
+        } else if (event.data.type === 'monitoring_stopped') {
+            console.log('[GLAR Main] Worker reported monitoring stopped.');
+            worker.terminate(); // Terminate the worker
+        } else if (event.data.type === 'nonces_expired') {
+            console.warn('[GLAR Main] Worker reported nonces expired. Reloading page to get fresh nonces.');
+            worker.terminate(); // Terminate the worker
+            window.location.reload(); // No soft reload for nonce, needs immediate refresh
         }
+    };
 
-        if (data.glar_postModifiedTime > lastKnownTime) {
-            console.log('[GLAR] Detected save → reloading page');
-            window.location.reload();
-        }
-    });
+    // Handle worker errors
+    worker.onerror = (error) => {
+        console.error('[GLAR Main] Worker error:', error);
+    };
 
-    console.log('[GLAR] Connecting to Heartbeat...');
-    wp.heartbeat.connectNow();
-
-})(jQuery);
+    console.log('[GLAR Main] Web Worker started for Live Refresh.');
+})();

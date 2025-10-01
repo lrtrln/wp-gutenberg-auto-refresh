@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Gutenberg Live Refresh
  * Description: Reload front automatically when a post is saved from Gutenberg.
- * Version: 1.2.0
+ * Version: 1.3.0
  * Requires at least: 6.0
  * Requires PHP: 7.4
  * Author: lrtrln
