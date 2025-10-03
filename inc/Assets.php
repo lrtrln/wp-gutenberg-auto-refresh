@@ -80,7 +80,7 @@ class Assets {
         if (!is_singular()) return;
 
         $post_id = get_the_ID();
-        $monitoring_status = get_post_meta($post_id, '_glar_monitoring_status', true);
+        $monitoring_status = get_option('glar_global_monitoring_status', 'off');
 
         if ($monitoring_status === 'on') {
             $post = get_post($post_id);

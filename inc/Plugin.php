@@ -32,6 +32,7 @@ class Plugin {
         $i18n = new i18n($this->text_domain, $this->plugin_path);
         $assets = new Assets($this->text_domain, $this->plugin_path);
         $heartbeat = new Heartbeat();
+        new Admin($this->text_domain);
 
         // Register hooks
         add_action('plugins_loaded', [$i18n, 'load_textdomain']);

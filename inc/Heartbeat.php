@@ -25,13 +25,13 @@ class Heartbeat {
         if (!$post) wp_send_json_error('Post not found');
 
         if (isset($_POST['toggle_monitoring'])) {
-            $current_status = get_post_meta($post_id, '_glar_monitoring_status', true);
+            $current_status = get_option('glar_global_monitoring_status', 'off');
             $new_status = $current_status === 'on' ? 'off' : 'on';
-            update_post_meta($post_id, '_glar_monitoring_status', $new_status);
+            update_option('glar_global_monitoring_status', $new_status);
         }
 
         $modified = strtotime($post->post_modified_gmt);
-        $monitoring_status = get_post_meta($post_id, '_glar_monitoring_status', true);
+        $monitoring_status = get_option('glar_global_monitoring_status', 'off');
 
         wp_send_json([
             'postModifiedTime' => $modified,
@@ -143,7 +143,7 @@ class Heartbeat {
             $our_post_modified_time = $actual_post_modified_time;
         }
 
-        $monitoring_status = get_post_meta($post_id, '_glar_monitoring_status', true);
+        $monitoring_status = get_option('glar_global_monitoring_status', 'off');
 
         $response = [
             'success' => true,
